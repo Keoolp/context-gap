@@ -1,0 +1,915 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>语境差 Context Gap｜AI 本土化广告创作</title>
+<style>
+  :root{
+    --bg:#f4f5f7; --panel:#ffffff; --line:#d5dbe3; --soft:#f7f8fa;
+    --text:#16202e; --muted:#4f5c6b; --accent:#2f4d7c; --accent-dark:#254064;
+    --pass:#2e7d5b; --warn:#9a6b1c; --danger:#a8443c;
+    --emo:#2f4d7c; --conv:#2e7d5b; --conc:#6b4a9c;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{
+    min-height:100vh;color:var(--text);font-family:"PingFang SC","Microsoft YaHei",system-ui,sans-serif;
+    background:var(--bg);padding:30px 18px 60px;line-height:1.6;
+  }
+  .wrap{max-width:1240px;margin:0 auto}
+  header{margin-bottom:18px}
+  .eyebrow{color:var(--accent);font-size:12.5px;font-weight:700;letter-spacing:.12em;
+           text-transform:uppercase;margin-bottom:9px}
+  h1{font-size:30px;letter-spacing:.02em;font-weight:700}
+  h1 small{font-size:14px;color:var(--muted);font-weight:400;margin-left:10px;letter-spacing:.06em}
+  .sub{color:var(--muted);margin-top:8px;font-size:13.5px;max-width:820px}
+  .banner{
+    display:flex;align-items:flex-start;gap:10px;margin:16px 0 20px;padding:11px 14px;
+    background:#fbf3e2;border:1px solid #e6d2a8;border-left:4px solid var(--warn);
+    border-radius:4px;color:#7a5614;font-size:12.5px;line-height:1.65;
+  }
+  .banner b{color:#6b4b10}
+  .banner .dot{flex:0 0 auto;font-weight:700}
+  .grid{display:grid;grid-template-columns:390px 1fr;gap:20px;align-items:start}
+  @media(max-width:920px){.grid{grid-template-columns:1fr}}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:20px}
+  label{display:block;font-size:12.5px;font-weight:700;color:var(--text);margin:0 0 7px;
+        letter-spacing:.02em;padding-left:9px;border-left:3px solid var(--accent)}
+  .req{color:var(--danger);font-size:11px;margin-left:4px;font-weight:600}
+  textarea,select,input[type=text]{
+    width:100%;background:var(--soft);border:1px solid var(--line);border-radius:4px;
+    color:var(--text);padding:10px 12px;font-size:13.5px;line-height:1.6;outline:none;font-family:inherit;
+  }
+  textarea{height:92px;resize:vertical}
+  textarea#facts{height:70px}
+  textarea:focus,select:focus,input[type=text]:focus{border-color:var(--accent);box-shadow:0 0 0 2px rgba(47,77,124,.12)}
+  textarea.invalid{border-color:var(--danger);box-shadow:0 0 0 2px rgba(168,68,60,.12)}
+  .row{margin-bottom:14px}
+  .fixed{display:flex;gap:10px}
+  .fixed .fx{
+    flex:1;background:#eef2f8;border:1px solid #ccd7e6;border-radius:4px;
+    padding:9px 12px;font-size:13.5px;color:var(--accent);font-weight:600
+  }
+  .fixed .fx span{display:block;font-size:10.5px;color:var(--muted);font-weight:400;margin-top:2px}
+  .two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  @media(max-width:420px){.two{grid-template-columns:1fr}}
+  .err{color:var(--danger);font-size:11.5px;margin-top:5px;display:none}
+  .err.show{display:block}
+  .mode-switch{display:flex;gap:0;margin-bottom:14px;border:1px solid var(--line);border-radius:4px;overflow:hidden}
+  .mode-switch button{flex:1;padding:9px 6px;font-size:12.5px;cursor:pointer;border:0;background:var(--soft);color:var(--muted)}
+  .mode-switch button.active{background:var(--accent);color:#fff;font-weight:700}
+  .mode-switch button:disabled{cursor:not-allowed;opacity:.55}
+  .api-hint{font-size:11px;line-height:1.6;color:var(--muted);margin:-6px 0 12px}
+  /* 1201 最终候选：恢复评委口令认证 UI；Token 只存页面内存，刷新即失效。 */
+  .auth-box{border:1px solid var(--line);border-radius:5px;padding:11px 13px;margin-bottom:14px;background:#f7f9fc}
+  .auth-box .auth-title{font-size:12.5px;font-weight:700;color:var(--accent);margin-bottom:8px}
+  .auth-box .auth-row{display:flex;gap:8px;flex-wrap:wrap}
+  .auth-box input[type=password]{flex:1;min-width:180px;min-height:40px;padding:8px 10px;border:1px solid var(--line);border-radius:4px;font-family:inherit;font-size:13px}
+  .auth-box button{min-height:40px;padding:8px 14px;cursor:pointer;background:var(--accent);color:#fff;border:1px solid var(--accent);border-radius:4px;font-family:inherit;font-size:13px;font-weight:700}
+  .auth-box button:disabled{opacity:.5;cursor:not-allowed}
+  .auth-box .auth-status{font-size:11.5px;color:var(--muted);margin-top:8px;line-height:1.6}
+  .auth-box .auth-status.ok{color:var(--pass)}
+  .auth-box .auth-status.error{color:var(--danger)}
+  button.primary:disabled{opacity:.65;cursor:wait}
+  .loading{display:inline-block;width:12px;height:12px;border:2px solid rgba(255,255,255,.4);
+    border-top-color:#fff;border-radius:50%;animation:spin .7s linear infinite;vertical-align:-2px;margin-right:6px}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  @media(prefers-reduced-motion:reduce){.loading{animation:none}}
+  .actions{display:flex;gap:9px;margin-top:6px}
+  button{font-family:inherit}
+  button.primary{
+    flex:1;padding:12px;border:0;border-radius:4px;cursor:pointer;font-size:14px;font-weight:600;
+    color:#ffffff;background:var(--accent);transition:background .2s;
+  }
+  button.primary:hover{background:var(--accent-dark)}
+  button.ghost{padding:12px 16px;border:1px solid var(--line);border-radius:4px;cursor:pointer;
+    font-size:13px;color:var(--muted);background:var(--soft)}
+  button.ghost:hover{border-color:var(--accent);color:var(--accent)}
+  .section{margin-top:18px;border-top:1px solid var(--line);padding-top:14px}
+  .section>p{font-size:12px;font-weight:700;color:var(--text);margin-bottom:9px;
+             padding-left:9px;border-left:3px solid var(--accent)}
+  .chip{
+    display:block;width:100%;text-align:left;margin-bottom:7px;padding:9px 11px;font-size:12.5px;
+    color:var(--muted);background:var(--soft);border:1px solid var(--line);
+    border-radius:4px;cursor:pointer;transition:.15s;line-height:1.5;
+  }
+  .chip:hover,.chip.active{color:var(--accent);border-color:var(--accent);background:#eef2f8}
+  .stats{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+  .stat{font-size:11px;color:var(--muted);background:var(--panel);
+        border:1px solid var(--line);border-radius:4px;padding:4px 10px}
+  .stat b{color:var(--accent);font-weight:600}
+  /* --- result --- */
+  .result-head{display:flex;align-items:center;justify-content:space-between;gap:10px;
+               flex-wrap:wrap;margin-bottom:14px}
+  .mode-badge{padding:6px 13px;border-radius:4px;font-size:12.5px;font-weight:700;border:1px solid}
+  .mode-badge.preset{background:#eaf4ee;color:var(--pass);border-color:#bcd9c8}
+  .mode-badge.reference{background:#fbf3e2;color:var(--warn);border-color:#e6d2a8}
+  .mode-badge.idle{background:var(--soft);color:var(--muted);border-color:var(--line)}
+  .mode-badge.ai-sim{background:#efe8fb;color:#6234a8;border-color:#cdb7ee}
+  .mode-badge.realsample{background:#e7f0fb;color:#1f5aa6;border-color:#a9c7ec}
+  .chip.real-qwen{border-color:#a9c7ec;background:#f2f7fd}
+  .chip.real-qwen::before{content:"真实 · ";color:#1f5aa6;font-weight:700}
+  .mode-note{font-size:12px;color:var(--muted);margin-bottom:16px;line-height:1.65}
+  .mode-note.warnbox{color:#7a5614;background:#fbf3e2;border:1px solid #e6d2a8;
+    border-radius:4px;padding:10px 12px}
+  .empty{color:var(--muted);font-size:13px;line-height:1.8;padding:8px 0}
+  .empty b{color:var(--text)}
+  .variants{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+  @media(max-width:1180px){.variants{grid-template-columns:1fr}}
+  .variant{background:var(--panel);border:1px solid var(--line);border-radius:6px;overflow:hidden}
+  .variant .vhead{padding:12px 14px;color:#fff;display:flex;align-items:center;
+                  justify-content:space-between;gap:8px}
+  .variant.emotional .vhead{background:var(--emo)}
+  .variant.conversion .vhead{background:var(--conv)}
+  .variant.concise .vhead{background:var(--conc)}
+  .vhead .vt{font-size:14px;font-weight:700;letter-spacing:.02em}
+  .vhead .vd{font-size:10.5px;opacity:.85;font-weight:400;margin-top:2px}
+  .copy{flex:0 0 auto;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.45);
+    color:#fff;border-radius:4px;padding:6px 9px;font-size:11.5px;cursor:pointer}
+  .copy:hover{background:rgba(255,255,255,.28)}
+  .vbody{padding:14px}
+  .field{margin-bottom:13px}
+  .field:last-child{margin-bottom:0}
+  .field .k{font-size:11px;font-weight:700;color:var(--accent);letter-spacing:.04em;margin-bottom:5px}
+  .field .en{font-size:13px;line-height:1.65;color:var(--text);background:var(--soft);
+    border-left:3px solid var(--accent);border-radius:0 4px 4px 0;padding:9px 11px}
+  .field .en.title{font-weight:700;font-size:13.5px}
+  .field .zh{font-size:12.5px;line-height:1.7;color:var(--muted)}
+  .field .small{font-size:12px;line-height:1.7;color:var(--muted)}
+  .field.risk .k{color:var(--danger)}
+  .field.risk .small{color:#8a3b34;background:#fdecec;border:1px solid #e6c0bc;
+    border-radius:4px;padding:9px 11px}
+  .toast{position:fixed;bottom:26px;left:50%;transform:translateX(-50%);
+    background:#243a5e;color:#ffffff;border:1px solid var(--accent);
+    padding:10px 20px;border-radius:4px;font-size:13px;opacity:0;transition:.25s;pointer-events:none;z-index:99}
+  .toast.show{opacity:1}
+  footer{margin-top:24px;text-align:center;color:var(--muted);font-size:11.5px;line-height:1.9}
+  footer a{color:var(--accent);text-decoration:none}
+  footer a:hover{text-decoration:underline}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="eyebrow">AI × 出海 · 知乎黑客松 S3 · 第二阶段 A</div>
+    <h1>AI 本土化广告创作 <small>Context Gap · Localization Studio</small></h1>
+    <p class="sub">把中文广告内容转化为更符合美国英语市场表达习惯的文案。同一条信息，给出情感型、转化型、简洁型三种写法，并说明改写理由与需要人工核验的文化风险。</p>
+  </header>
+
+  <div class="banner" role="status" id="banner">
+    <span class="dot">●</span>
+    <span id="banner-text"><b>当前为离线演示模式，展示的是预置案例，不代表 AI 实时生成结果。</b><br>
+    本页默认不调用任何模型或接口。输入内容只会与本地预置案例匹配；未匹配时会明确提示，并把最相似的案例标注为「参考案例」。</span>
+  </div>
+
+  <div class="grid">
+    <section class="card">
+      <div class="mode-switch" id="mode-switch">
+        <button type="button" id="tab-offline" class="active">离线示例模式</button>
+        <button type="button" id="tab-mock">真实 AI 生成</button>
+      </div>
+      <p class="api-hint" id="api-hint">离线模式展示预置人工案例，不发起任何网络请求。</p>
+      <!-- 1201 最终候选：评委口令换取短期 Token；Token 只在页面内存有效，刷新即失效。
+           B-双模式（2026-12-02）：认证框仅在真实 AI 生成模式显示；离线示例模式默认隐藏且不需要口令。 -->
+      <div class="auth-box" id="auth-box" style="display:none">
+        <div class="auth-title">评委访问口令（真实 AI 生成模式必填）</div>
+        <div class="auth-row">
+          <input type="password" id="passcode" autocomplete="off" placeholder="输入评委口令后点「获取访问令牌」" aria-label="评委访问口令">
+          <button type="button" id="auth-btn">获取访问令牌</button>
+        </div>
+        <div class="auth-status" id="auth-status">未认证。离线示例模式无需口令；真实 AI 生成需先通过评委口令认证，令牌仅在本页内存有效，刷新即失效。</div>
+      </div>
+      <div class="row">
+        <label for="original">中文原始广告内容<span class="req">* 必填</span></label>
+        <textarea id="original" placeholder="粘贴或输入中文广告文案"></textarea>
+        <div class="err" id="err-original">请先填写中文原始广告内容。</div>
+      </div>
+      <div class="row two">
+        <div>
+          <label for="pname">产品名称<span style="color:var(--muted);font-weight:400">（选填）</span></label>
+          <input type="text" id="pname" placeholder="如：随行杯">
+        </div>
+        <div>
+          <label for="pcat">产品类别<span style="color:var(--muted);font-weight:400">（选填）</span></label>
+          <input type="text" id="pcat" placeholder="如：家居收纳">
+        </div>
+      </div>
+      <div class="row">
+        <label for="facts">产品真实特点或卖点<span style="color:var(--muted);font-weight:400">（选填）</span></label>
+        <textarea id="facts" placeholder="只填写真实存在的特点，不要添加未提供的功效、认证或优惠"></textarea>
+      </div>
+      <div class="row fixed">
+        <div class="fx">目标市场<span>首版固定</span><b style="display:block;margin-top:2px">美国</b></div>
+        <div class="fx">输出语言<span>首版固定</span><b style="display:block;margin-top:2px">英语</b></div>
+      </div>
+      <div class="row two">
+        <div>
+          <label for="channel">广告渠道</label>
+          <select id="channel">
+            <option>Facebook</option>
+            <option>Instagram</option>
+            <option>Google Ads</option>
+            <option>TikTok</option>
+            <option>通用广告</option>
+          </select>
+        </div>
+        <div>
+          <label for="tone">品牌语气</label>
+          <select id="tone">
+            <option>专业可信</option>
+            <option>亲切自然</option>
+            <option>年轻活泼</option>
+            <option>高端简洁</option>
+          </select>
+        </div>
+      </div>
+      <div class="row two">
+        <div>
+          <label for="intent">营销意图<span style="color:var(--muted);font-weight:400">（选填）</span></label>
+          <input type="text" id="intent" maxlength="200" placeholder="如：让美国用户觉得这个品牌很实在">
+        </div>
+        <div>
+          <label for="audience">目标受众<span style="color:var(--muted);font-weight:400">（选填）</span></label>
+          <input type="text" id="audience" maxlength="200" placeholder="如：25–35 岁注重成分的城市女性">
+        </div>
+      </div>
+      <p class="api-hint">补充创作信息（选填）：这两项只用于让改写更贴合你的目标；留空即按原有流程生成，系统不会自行推断你没有填写的人群属性或营销目标。</p>
+      <div class="actions">
+        <button class="primary" id="run">生成本土化文案</button>
+        <button class="ghost" id="reset">清空</button>
+      </div>
+
+      <div class="section">
+        <p>预置案例（点击载入完整输入与三型文案）</p>
+        <p class="api-hint" style="margin-top:-6px">前两组为<strong>真实 Qwen 评测样本</strong>（85364 正式评测输出逐字回填，非 Mock/人工编写）；其余为离线人工示例。两者均非针对本次输入实时生成。</p>
+        <div id="chips"></div>
+      </div>
+      <div class="stats" id="stats"></div>
+    </section>
+
+    <section class="card" id="result">
+      <div class="result-head">
+        <span class="mode-badge idle" id="mode-badge">等待输入</span>
+        <span class="mode-note" id="mode-note" style="margin:0"></span>
+      </div>
+      <div id="result-body">
+        <div class="empty">填写左侧中文原始广告内容后点「生成本土化文案」，或点击左侧预置案例直接查看完整改写结果。</div>
+      </div>
+    </section>
+  </div>
+
+  <footer>
+    语境差 Context Gap · 创作原型（离线示例 / 真实 AI 生成双模式）· 离线示例非 AI 实时生成，未经美国消费者测试<br>
+    <a href="index.html">返回「文化风险检测」功能</a>
+  </footer>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+const OFFLINE_DATA = {"meta": {"version": "phase2-a-offline-prototype", "mode": "offline-demo", "notice": "当前为离线演示模式，展示的是预置案例，不代表 AI 实时生成结果。", "input_language": "中文", "target_market": "美国", "output_language": "英语", "note": "案例为人工编写，仅用于演示本土化改写思路。所有英文字句均不含未经证实的功效、认证、优惠、销量、用户评价或市场数据。中文回译表达英文在当地语境中的实际意思，非逐字翻译。"}, "variants_meta": {"emotional": {"label": "情感型", "desc": "强调情绪连接与生活场景，不夸大产品效果"}, "conversion": {"label": "转化型", "desc": "强调清晰卖点与行动引导，不虚构优惠或评价"}, "concise": {"label": "简洁型", "desc": "短句、易读、直接，适合快速浏览的广告场景"}}, "cases": [{"id": "tea-gift-box", "name": "茶叶礼盒 · 亲友送礼", "input": {"original_zh": "孝心好礼，送长辈倍有面子。精选好茶，滋养身心，健康伴年年。", "product_name": "", "product_category": "食品饮料 / 茶叶礼盒", "product_facts": "三种茶叶组合装、独立小包装、礼盒包装、附中文冲泡说明", "channel": "Facebook", "tone": "亲切自然"}, "variants": {"emotional": {"title_en": "A Thoughtful Gift They'll Actually Use", "body_en": "Three carefully selected teas, wrapped in a gift box that's easy to give. Individually packed for freshness, with simple brewing notes inside. A small way to say you were thinking of them.", "back_translation_zh": "三款精心挑选的茶，装进一份送得出手的礼盒。独立小包保持新鲜，盒内附有简单的冲泡说明。一个让你表达惦念的小小心意。", "reason_zh": "中文原稿以「孝心」「面子」为核心，直译在美国语境里会显得说教且难以共鸣；改为「贴心、对方真的会用」的日常表达，并把「精选好茶」落到可被看见的包装与冲泡说明上。", "use_case_zh": "Facebook 节日或生日送礼场景图文，面向亲友推荐", "culture_risk_zh": "「滋养身心 / 健康伴年年」属健康功效表述，无可靠依据不宜出现，已移除；「送长辈有面子」涉及孝道与面子文化，直译易让美国读者困惑，已改为通用送礼心意。需人工核验茶品数量与礼盒内容与实物一致。"}, "conversion": {"title_en": "Three Teas, One Ready-to-Gift Box", "body_en": "A mixed gift set with three selected teas, each in individual sachets. Brewing instructions included. Ready to give as-is, with no extra wrapping needed.", "back_translation_zh": "三款茶的组合礼盒，每款独立小袋装，附冲泡说明，拿到就能直接送人，不用再另外包装。", "reason_zh": "把中文的情绪型卖点换成可核对的规格事实（三种茶、独立包装、含说明），并用 ready to give 做轻量行动暗示，不编造优惠或销量。", "use_case_zh": "Facebook 商品帖、节庆前礼品推荐帖", "culture_risk_zh": "数量与包装形式需与实物一致；避免使用 best-selling、top-rated 等未经证实的表述；食品类广告勿暗示疾病预防或健康疗效。"}, "concise": {"title_en": "Tea Gift Set", "body_en": "Three teas. Individual sachets. Ready to gift.", "back_translation_zh": "三款茶、独立小袋、拆开就能送。", "reason_zh": "只保留最关键的三个事实，短句便于快速浏览与信息流截断场景。", "use_case_zh": "Facebook 图片广告短文案、礼品类目商品标题", "culture_risk_zh": "短句同样构成事实陈述，三种茶与独立包装需核实；不要在简写中夹带健康暗示。"}}}, {"id": "portable-blender", "name": "便携榨汁杯 · 通勤场景", "input": {"original_zh": "轻松瘦身，排毒养颜，一杯搞定健康好身材！", "product_name": "", "product_category": "小家电 / 便携榨汁杯", "product_facts": "USB 充电、350ml 容量、可拆洗刀头、便携随行杯", "channel": "Instagram", "tone": "年轻活泼"}, "variants": {"emotional": {"title_en": "Your Smoothie, Wherever the Day Goes", "body_en": "A blender that fits in your bag. Charge it with USB, blend a 350ml drink, rinse the detachable blade, and head out. Made for mornings that don't sit still.", "back_translation_zh": "一只装得进包里的榨汁杯。USB 充电，打一杯 350 毫升的饮品，刀头拆下来冲一冲就能带走。为停不下来的早晨准备的。", "reason_zh": "中文原稿以瘦身、排毒、养颜、好身材为卖点，这类功效在美国属于需要可靠证据支撑的健康宣称；改写聚焦便携、充电、易清洗这些可验证的使用体验。", "use_case_zh": "Instagram 生活方式图文、早间通勤或运动后场景短视频配文", "culture_risk_zh": "排毒 detox、瘦身 weight loss、养颜均已移除，除非有可靠证据并符合当地法规，否则不得加回；健康好身材是结果承诺，不能作为产品功效。需人工核验容量与 USB 充电描述。"}, "conversion": {"title_en": "Blend a 350ml Drink Anywhere", "body_en": "USB-rechargeable portable blender with a 350ml capacity. The blade detaches for easy rinsing. Use it at home, at the gym, or on the road.", "back_translation_zh": "USB 充电便携榨汁杯，容量 350 毫升，刀头可拆方便冲洗，家里、健身房、路上都能用。", "reason_zh": "用可核对的规格（容量、充电方式、可拆洗）替代不可证实的功效承诺，结尾的场景列举是用法说明而不是效果保证。", "use_case_zh": "Instagram 商品图文、Reels 短视频口播文案", "culture_risk_zh": "规格参数需与实物一致；不要写 lose weight、detox、burn fat 等功效；电器如涉及电池与安全说明需另行核实。"}, "concise": {"title_en": "Blend on the Go", "body_en": "USB charge. 350ml. Rinse and go.", "back_translation_zh": "USB 充电、350 毫升、冲一冲就走。", "reason_zh": "三个事实短语，适合短视频字幕与图片广告的极短文案。", "use_case_zh": "Instagram Story、限时动态字幕", "culture_risk_zh": "350ml 为事实陈述需核实；不添加任何减重或排毒暗示。"}}}, {"id": "chinese-learning-app", "name": "中文学习 App · 效果宣称", "input": {"original_zh": "三分钟开口说中文，包教包会，轻松掌握地道中文！", "product_name": "", "product_category": "教育科技 / 语言学习 App", "product_facts": "每日10分钟课程、真人发音示范与录音对比、课程可离线下载", "channel": "Google Ads", "tone": "专业可信"}, "variants": {"emotional": {"title_en": "Start Speaking Chinese, One Short Lesson at a Time", "body_en": "Ten minutes a day is enough to build a habit. Hear native pronunciation, record yourself, and compare. Lessons download for offline practice, so a long flight doesn't have to be a break.", "back_translation_zh": "每天十分钟，就够把学中文变成习惯。听真人发音、自己录音做对比；课程可下载离线练，长途飞行也不用中断。", "reason_zh": "中文原稿的三分钟开口、包教包会、轻松掌握地道都是结果保证，美国广告对 guaranteed 类表述较敏感；改为描述学习方式与可核对的功能。", "use_case_zh": "Google Ads 搜索广告着陆页首屏、App 介绍页", "culture_risk_zh": "包教包会等保证已从改写中移除，是否以其他形式保留需人工核定；native pronunciation 需确认录音来源真实；不要写 fluent in 3 minutes 类绝对化承诺。"}, "conversion": {"title_en": "Learn Chinese in 10-Minute Lessons", "body_en": "Daily 10-minute lessons with native-speaker audio and recording practice. Download lessons and study offline, on your own schedule.", "back_translation_zh": "每天 10 分钟课程，配真人发音音频和录音练习。课程可下载离线学，按自己的时间安排。", "reason_zh": "把不可证实的三分钟开口换成可核对的产品功能与时长，用 on your own schedule 表达自主性，不虚构优惠。", "use_case_zh": "Google Ads 搜索广告描述、应用商店简介", "culture_risk_zh": "10 分钟、离线下载、真人音频需与产品一致；不得写 guaranteed to learn 或 speak fluently in days；任何退款承诺都需人工核定。"}, "concise": {"title_en": "Chinese, 10 Minutes a Day", "body_en": "Native audio. Record and compare. Learn offline.", "back_translation_zh": "真人发音、录音对比、离线学习。", "reason_zh": "三句短功能点，适配搜索广告字符限制与快速浏览。", "use_case_zh": "Google Ads 标题与描述、信息流短文案", "culture_risk_zh": "功能点需核实；不夹带包会或保证类承诺。"}}}, {"id": "storage-bin", "name": "折叠收纳箱 · 居家整理", "input": {"original_zh": "一秒收纳，让家瞬间整洁，品质生活从这里开始！", "product_name": "", "product_category": "家居收纳 / 折叠收纳箱", "product_facts": "可折叠收纳、可堆叠、带防尘盖、多色可选", "channel": "TikTok", "tone": "年轻活泼"}, "variants": {"emotional": {"title_en": "A Place for the Things You Don't Use Every Day", "body_en": "Fold them flat when you need the space, stack them when you don't. A lid keeps dust out and the clutter off your shelf. Small change, calmer room.", "back_translation_zh": "需要空间时把它们压扁收起来，不用时叠放。带盖子挡灰，架子不再乱糟糟。一个小改变，房间清爽一点。", "reason_zh": "中文的一秒收纳、瞬间整洁、品质生活是夸张的时间与结果承诺；改写为可观察的使用场景（折叠、堆叠、防尘）和低承诺的 calmer room。", "use_case_zh": "TikTok 收纳整理类短视频配文、居家改造前后对比视频", "culture_risk_zh": "一秒、瞬间已移除；品质生活是模糊的阶层暗示，直译显得空洞，已改为具体结果；calmer room 是主观体验描述，不构成效果保证。需核实可折叠、可堆叠、带盖是否与实物一致。"}, "conversion": {"title_en": "Foldable Storage Bins With Lids", "body_en": "Collapsible bins that stack when in use and fold flat when not. Dust covers included, available in several colors. Choose the size that fits your shelf.", "back_translation_zh": "可折叠收纳箱，用时叠放、不用时压平。带防尘盖，多种颜色可选，按架子尺寸挑就行。", "reason_zh": "用可核对的结构与选项（可折叠、可堆叠、带盖、多色）替代夸大承诺，结尾行动引导基于真实选购行为。", "use_case_zh": "TikTok 商品卡、家居好物推荐视频文案", "culture_risk_zh": "颜色数量、尺寸选项、带盖设计需与实物一致；不要写 instantly organized 等结果保证。"}, "concise": {"title_en": "Storage That Folds Flat", "body_en": "Stack it. Fold it. Done.", "back_translation_zh": "能叠、能折，搞定。", "reason_zh": "极短节奏适配 TikTok 字幕与快消品信息流。", "use_case_zh": "TikTok 短视频屏幕字幕、商品标签", "culture_risk_zh": "功能陈述需核实；避免任何瞬间整洁的暗示。"}}}, {"id": "power-bank", "name": "移动电源 · 出行续航", "input": {"original_zh": "超大容量，一充即用，随时满电，出行无忧！", "product_name": "", "product_category": "消费电子 / 移动电源", "product_facts": "10000mAh 容量、USB-C 双向快充、轻便机身、多设备同时充电", "channel": "通用广告", "tone": "专业可信"}, "variants": {"emotional": {"title_en": "Power That Keeps Up With Your Day", "body_en": "A 10000mAh power bank small enough to carry every day. USB-C fast charging in and out, with room to charge two devices at once. Less time looking for an outlet.", "back_translation_zh": "10000mAh 的移动电源，小到可以每天带着走。USB-C 双向快充，还能同时给两台设备充电。少花点时间找插座。", "reason_zh": "中文的随时满电、出行无忧是绝对化结果承诺；改写把超大容量落成具体数值，把无忧降为少找插座的可感知体验。", "use_case_zh": "通用广告图文、出行与通勤场景素材", "culture_risk_zh": "10000mAh、USB-C 双向快充、双设备同时充需与产品规格一致；绝对化表述已移除；航空携带电池容量的法规要求需人工核验，不在文案中做承诺。"}, "conversion": {"title_en": "10000mAh Power Bank, USB-C", "body_en": "10000mAh capacity with USB-C fast charging for both input and output. Charge two devices at the same time. Compact enough for daily carry.", "back_translation_zh": "10000mAh 容量，USB-C 输入输出双向快充，可同时给两台设备充电，体积适合日常携带。", "reason_zh": "规格导向，全部来自产品真实卖点，避免虚构续航时间（会随设备而变）。", "use_case_zh": "通用广告商品描述、电商详情页首屏", "culture_risk_zh": "不要虚构可充 X 次、续航 X 小时等随设备变化的数据；航空携带限制与产品认证需人工核验，不得暗示已通过某项认证。"}, "concise": {"title_en": "10000mAh. USB-C. Daily Carry.", "body_en": "Two devices at once.", "back_translation_zh": "10000mAh、USB-C、日常随身携带，还能同时充两台设备。", "reason_zh": "规格短句并列，适合快速浏览与限字投放位。", "use_case_zh": "限字广告位、商品标题", "culture_risk_zh": "数值需核实；不添加未经证实的认证或续航数据。"}}}]};
+
+/* ===== 85474：统一 API 基址配置 =====
+   本地同源开发：留空字符串 → fetch('/api/...') 走当前域名（历史行为不变）。
+   公网部署：设为独立 HTTPS API 域名，如 https://api.example.com（末尾斜杠由 apiUrl 统一处理）。
+   优先级：window.__API_BASE_URL__（部署/测试注入） > location.origin（同源 http(s)） > ''（file://）。
+   绝不在此写入任何口令、token 或密钥。 */
+const API_BASE_URL = (function(){
+  var v = (typeof window !== 'undefined' && typeof window.__API_BASE_URL__ === 'string')
+    ? window.__API_BASE_URL__
+    : ((location.protocol === 'http:' || location.protocol === 'https:') ? '' : '');
+  return String(v || '').replace(/\/+$/, '');   // 去掉末尾斜杠，统一拼接
+})();
+function apiUrl(path){
+  var p = String(path || '');
+  if (p.charAt(0) !== '/') p = '/' + p;
+  return API_BASE_URL + p;                       // API_BASE_URL='' 时为同源相对路径
+}
+
+/* ===== 1201 最终候选：评委口令认证 + 离线体验共存 =====
+   离线示例模式不读取口令/Token；真实 AI 生成模式通过 /api/access 换取短期 Token。
+   Token 仅存页面内存，不写 localStorage/sessionStorage/Cookie/URL/日志；后端认证门禁保持不动。 */
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const ORDER = ['emotional', 'conversion', 'concise'];
+let DATA = (typeof OFFLINE_DATA !== 'undefined') ? OFFLINE_DATA : null;
+let CASES = (DATA && Array.isArray(DATA.cases)) ? DATA.cases : [];
+let VM = (DATA && DATA.variants_meta) ? DATA.variants_meta : {};
+let activeId = null;
+let UI_MODE = 'offline';            // 'offline' | 'mock'
+let API_BUSY = false;               // 防重复提交
+let API_CTRL = null;                // AbortController
+const API_TIMEOUT_MS = 12000;
+const MOCK_NOTICE = '接口返回的是 Mock 固定测试数据，并非真实 AI 生成。请检查服务端模式配置。';
+
+function toast(msg){
+  const t = $('toast'); t.textContent = msg; t.classList.add('show');
+  clearTimeout(toast._t); toast._t = setTimeout(() => t.classList.remove('show'), 1800);
+}
+
+/* 1201 最终候选：认证状态、Token 生命周期与错误分类。 */
+
+function setMode(kind, note, warn){
+  const b = $('mode-badge'), n = $('mode-note');
+  b.className = 'mode-badge ' + (kind || 'idle');
+  b.textContent = ({preset:'已载入预置案例', reference:'参考案例 · 非实时生成', idle:'等待输入', error:'数据不可用',
+    mock:'Mock 固定测试数据 · 非真实 AI 生成', loading:'请求中…',
+    pending:'结果未知 · 稍后可用同一请求查询', uncertain:'结果未知 · 未自动重试',
+    realsample:'预置 · 真实 Qwen 评测样本（85364）',
+    ai:'AI 生成 · 真实模型输出', 'ai-sim':'AI 链路模拟测试 · 非真实 AI 生成',
+    auth:'正在认证', 'auth-ok':'认证成功', 'auth-needed':'需要口令',
+    'auth-failed':'认证失败', 'rate-limited':'请求过于频繁', 'unavailable':'服务暂不可用'})[kind] || kind;
+  n.textContent = note || '';
+  n.className = 'mode-note' + (warn ? ' warnbox' : '');
+}
+
+let ACCESS_TOKEN = null;          // 短期访问令牌：仅页面内存
+let AUTH_BUSY = false;            // 认证中，防重复提交
+let AUTH_LAST_ERROR = '';         // 仅供测试读取的错误类别，不含口令/Token
+
+function setAuthStatus(kind, text){
+  const el = $('auth-status');
+  if (!el) return;
+  el.textContent = text || '';
+  el.className = 'auth-status' + (kind ? ' ' + kind : '');
+}
+function tokenPresent(){ return !!ACCESS_TOKEN; }
+function tokenFingerprint(){
+  // 仅给测试用的非敏感指纹（前 8 位十六进制），不返回明文 Token。
+  if (!ACCESS_TOKEN) return '';
+  let h = 0; const s = String(ACCESS_TOKEN);
+  for (let i = 0; i < s.length; i++){ h = ((h << 5) - h + s.charCodeAt(i)) | 0; }
+  return (h >>> 0).toString(16).slice(0, 8);
+}
+function clearToken(reason){
+  ACCESS_TOKEN = null;
+  const pw = $('passcode'); if (pw) pw.value = '';
+  setAuthStatus('', reason || '令牌已清除，请重新输入评委口令。');
+}
+async function authenticate(){
+  if (AUTH_BUSY) return false;
+  const pw = $('passcode');
+  const passcode = pw ? String(pw.value || '') : '';
+  if (!passcode.trim()){
+    AUTH_LAST_ERROR = 'empty_passcode';
+    setAuthStatus('error', '请先输入评委口令。');
+    setMode('auth-needed', '真实 AI 生成模式需要先输入评委口令获取访问令牌。', true);
+    return false;
+  }
+  pw.value = '';  // 口令用后即从输入框清除，页面不保留明文。
+  AUTH_BUSY = true;
+  AUTH_LAST_ERROR = '';
+  const btn = $('auth-btn');
+  if (btn){ btn.disabled = true; btn.textContent = '认证中…'; }
+  setAuthStatus('', '正在向 /api/access 验证评委口令…');
+  setMode('auth', '正在验证评委口令…', false);
+  let resp;
+  try {
+    resp = await fetch(apiUrl('/api/access'), {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ passcode: passcode }),
+      signal: API_CTRL ? API_CTRL.signal : undefined,
+    });
+  } catch (e){
+    AUTH_BUSY = false;
+    if (btn){ btn.disabled = false; btn.textContent = '获取访问令牌'; }
+    AUTH_LAST_ERROR = 'network';
+    setAuthStatus('error', '无法连接认证服务（网络错误）。请确认 API 地址与网络后重试。');
+    setMode('auth-failed', '认证服务连接失败。', true);
+    return false;
+  }
+  if (resp.status === 503){
+    AUTH_BUSY = false;
+    if (btn){ btn.disabled = false; btn.textContent = '获取访问令牌'; }
+    AUTH_LAST_ERROR = 'http_503';
+    setAuthStatus('error', '服务暂不可用（HTTP 503），请稍后再试。本次未认证成功。');
+    setMode('unavailable', '服务暂不可用（HTTP 503），未认证成功。', true);
+    return false;
+  }
+  if (resp.status === 429){
+    AUTH_BUSY = false;
+    if (btn){ btn.disabled = false; btn.textContent = '获取访问令牌'; }
+    AUTH_LAST_ERROR = 'http_429';
+    setAuthStatus('error', '请求过于频繁（HTTP 429），请稍后再试。');
+    setMode('rate-limited', '认证请求过于频繁（HTTP 429）。', true);
+    return false;
+  }
+  let data;
+  try { data = await resp.json(); }
+  catch (e){
+    AUTH_BUSY = false;
+    if (btn){ btn.disabled = false; btn.textContent = '获取访问令牌'; }
+    AUTH_LAST_ERROR = 'bad_json';
+    setAuthStatus('error', '认证服务返回了无效响应，请稍后再试。');
+    setMode('auth-failed', '认证响应无效。', true);
+    return false;
+  }
+  AUTH_BUSY = false;
+  if (btn){ btn.disabled = false; btn.textContent = '获取访问令牌'; }
+  if (!resp.ok){
+    AUTH_LAST_ERROR = 'http_' + resp.status;
+    if (resp.status === 401){
+      ACCESS_TOKEN = null;
+      setAuthStatus('error', '口令无效或已过期（HTTP 401），请重新输入。');
+      setMode('auth-failed', '口令无效或已过期（HTTP 401）。', true);
+    } else {
+      setAuthStatus('error', '认证失败（HTTP ' + resp.status + '），请核对口令后重试。');
+      setMode('auth-failed', '认证失败（HTTP ' + resp.status + '）。', true);
+    }
+    return false;
+  }
+  const token = data && (data.access_token || data.token || data.accessToken);
+  if (!token){
+    AUTH_LAST_ERROR = 'no_token';
+    setAuthStatus('error', '认证响应未包含访问令牌，请联系组织者。');
+    setMode('auth-failed', '认证响应缺少令牌。', true);
+    return false;
+  }
+  ACCESS_TOKEN = String(token);
+  AUTH_LAST_ERROR = '';
+  setAuthStatus('ok', '认证成功。令牌仅在本页内存有效，刷新或关闭页面后需重新输入口令。');
+  setMode('auth-ok', '评委口令验证通过，可以发起生成请求。', false);
+  return true;
+}
+
+function norm(s){ return String(s ?? '').replace(/\s+/g,'').replace(/[，。！？、；：""''（）()]/g,'').toLowerCase(); }
+
+function bigrams(s){
+  s = norm(s); const out = new Set();
+  for (let i = 0; i < s.length - 1; i++) out.add(s.slice(i, i + 2));
+  if (s.length === 1) out.add(s);
+  return out;
+}
+function similarity(a, b){
+  const A = bigrams(a), B = bigrams(b);
+  if (!A.size && !B.size) return 0;
+  let inter = 0; A.forEach(g => { if (B.has(g)) inter++; });
+  return inter / Math.max(1, A.size + B.size - inter);
+}
+
+/* ===== 85375：输入有效性 + 案例相似度双重保护 =====
+   数据依据见 tests/_measure_similarity_85375.mjs（对 7 组真实案例的实测）：
+   - 纯数字 / 纯符号 / 纯英文 / 空白输入的汉字数 = 0；单汉字缺乏广告语义；
+     >=2 个汉字是有效中文广告文案的最小必要条件。
+   - 无关案例两两文本相似度上限 = 0.08；有效但无关的中文广告 = 0.00；
+     短但相关的中文文案 = 0.125；高相关改写 = 0.2368 / 0.6667。
+   取门槛 0.12：高于所有无关案例上限，低于已验证的相关输入；
+   既避免误展示，也不误伤正常短文案。 */
+const MIN_VALID_HAN = 2;
+const MIN_CASE_SIMILARITY = 0.12;
+function checkInputValidity(raw){
+  const text = String(raw ?? '').trim();
+  if (!text) return { ok:false, msg:'输入为空，请输入有效的中文广告文案。' };
+  const noSpace = text.replace(/\s+/g, '');
+  const han = (noSpace.match(/[\u4e00-\u9fff]/g) || []).length;
+  if (han === 0) return { ok:false, msg:'未检测到中文内容。请输入有效的中文广告文案；纯数字、纯符号、纯英文或无语义内容无法用于案例匹配。' };
+  if (han < MIN_VALID_HAN) return { ok:false, msg:'中文内容过短，请至少输入 2 个汉字。请输入有效的中文广告文案。' };
+  return { ok:true, han:han };
+}
+function findBest(text){
+  let best = null, bestText = -1, bestBonus = -1;
+  const cat = $('pcat').value.trim(), ch = $('channel').value, tone = $('tone').value;
+  for (const c of CASES){
+    const textScore = similarity(text, c.input.original_zh);
+    let bonus = 0;
+    if (cat && norm(cat) === norm(c.input.product_category)) bonus += 0.12;
+    if (ch && ch === c.input.channel) bonus += 0.08;
+    if (tone && tone === c.input.tone) bonus += 0.08;
+    // 85375 修复：文本相似度为主排序键；表单字段加分仅作同分时的次要 Tie-break，
+    // 不再计入展示百分比，也不参与门槛判定（此前字段加分曾把无语义的 111 凑到 16%）。
+    if (textScore > bestText + 1e-9 || (Math.abs(textScore - bestText) <= 1e-9 && bonus > bestBonus)){
+      bestText = textScore; bestBonus = bonus; best = c;
+    }
+  }
+  return { c: best, textScore: bestText };
+}
+
+function loadCaseIntoForm(c){
+  const i = c.input;
+  $('original').value = i.original_zh || '';
+  $('pname').value = i.product_name || '';
+  $('pcat').value = i.product_category || '';
+  $('facts').value = i.product_facts || '';
+  // 离线预置案例不含这两项：显式清空，避免上一个案例的补充信息串到本案例。
+  $('intent').value = i.marketing_intent || '';
+  $('audience').value = i.target_audience || '';
+  if ([...$('channel').options].some(o => o.value === i.channel)) $('channel').value = i.channel;
+  if ([...$('tone').options].some(o => o.value === i.tone)) $('tone').value = i.tone;
+  $('err-original').classList.remove('show'); $('original').classList.remove('invalid');
+  activeId = c.id;
+  document.querySelectorAll('.chip').forEach(el => el.classList.toggle('active', el.dataset.id === c.id));
+}
+
+function copyText(text, btn){
+  const done = () => { const old = btn.textContent; btn.textContent = '已复制 ✓'; toast('英文文案已复制'); setTimeout(() => btn.textContent = old, 1600); };
+  if (navigator.clipboard && window.isSecureContext){
+    navigator.clipboard.writeText(text).then(done).catch(() => fallback());
+  } else fallback();
+  function fallback(){
+    const ta = document.createElement('textarea');
+    ta.value = text; ta.style.position = 'fixed'; ta.style.top = '-9999px';
+    document.body.appendChild(ta); ta.select();
+    let ok = false; try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+    document.body.removeChild(ta);
+    if (ok) done(); else toast('复制失败，请手动选中文本复制');
+  }
+}
+
+function renderVariants(c){
+  const body = $('result-body'); body.innerHTML = '';
+  const wrap = document.createElement('div'); wrap.className = 'variants';
+  for (const key of ORDER){
+    const v = c.variants && c.variants[key];
+    if (!v) continue;
+    const meta = VM[key] || { label: key, desc: '' };
+    const card = document.createElement('article');
+    card.className = 'variant ' + key;
+    const copyStr = [v.title_en, v.body_en].filter(Boolean).join('\n\n');
+    card.innerHTML =
+      '<div class="vhead"><div><div class="vt">' + esc(meta.label) + '</div><div class="vd">' + esc(meta.desc) + '</div></div>' +
+      '<button class="copy" type="button">复制英文文案</button></div>' +
+      '<div class="vbody">' +
+        (v.title_en ? field('英文广告标题', '<div class="en title">' + esc(v.title_en) + '</div>') : '') +
+        field('英文广告正文', '<div class="en">' + esc(v.body_en) + '</div>') +
+        field('中文回译（实际语义）', '<div class="small" style="margin:-2px 0 6px;color:var(--muted)">把最终英文文案翻回中文，方便核对英文实际表达；不是逐字翻译。</div><div class="zh">' + esc(v.back_translation_zh) + '</div>') +
+        field('改写理由', '<div class="small">' + esc(v.reason_zh) + '</div>') +
+        field('推荐使用场景', '<div class="small">' + esc(v.use_case_zh) + '</div>') +
+        '<div class="field risk"><div class="k">需人工核验的文化风险提示</div><div class="small">' + esc(v.culture_risk_zh) + '</div></div>' +
+      '</div>';
+    card.querySelector('.copy').addEventListener('click', e => copyText(copyStr, e.target));
+    wrap.appendChild(card);
+  }
+  if (!wrap.children.length){
+    body.innerHTML = '<div class="empty">该案例没有可展示的文案数据。</div>';
+    return;
+  }
+  body.appendChild(wrap);
+  function field(k, html){ return '<div class="field"><div class="k">' + esc(k) + '</div>' + html + '</div>'; }
+}
+
+// 把后端 mock results（title/body/translation/reason/use_case/risk_note）
+// 适配成 renderVariants 期待的离线结构，复用同一套渲染，保证三型展示一致。
+function renderApiResults(results){
+  const adapted = { variants: {} };
+  const map = {
+    title:'title_en', body:'body_en', translation:'back_translation_zh',
+    reason:'reason_zh', use_case:'use_case_zh', risk_note:'culture_risk_zh'
+  };
+  for (const key of ORDER){
+    const r = results && results[key];
+    if (!r) continue;
+    const v = {};
+    for (const [src, dst] of Object.entries(map)) v[dst] = r[src] ?? '';
+    adapted.variants[key] = v;
+  }
+  renderVariants(adapted);
+}
+
+// FINAL_CLEANUP_1203：横幅状态工具。任何一次尝试都显式设置横幅，杜绝沿用上一条结果的提示。
+function bannerPending(){
+  const el = $('banner-text');
+  if (el) el.innerHTML = '<b>本次请求进行中，尚未收到模型响应。</b><br>' +
+    '已清除上一条结果的提示；收到响应后会按真实来源更新。';
+}
+function bannerError(title, detail){
+  const el = $('banner-text');
+  if (el) el.innerHTML = '<b>' + esc(title) + '</b>' + (detail ? '<br>' + esc(detail) : '');
+}
+
+function apiError(msg, detail){
+  setMode('error', msg, true);
+  bannerError('真实 AI 生成请求失败。', msg);
+  $('result-body').innerHTML = '<div class="empty"><b>真实 AI 生成请求失败。</b><br>' + esc(msg) +
+    (detail ? '<br><span style="color:#8a3b34">' + esc(detail) + '</span>' : '') +
+    '<br><br>这不会影响离线案例：点击上方「离线示例模式」即可继续使用预置案例，或稍后重试接口。</div>';
+}
+
+// ── 响应识别与校验 ──────────────────────────────────────────────────────────────
+// 三种来源必须被严格区分，任何标识矛盾 / 字段缺失 / 结果不完整的响应一律拒绝展示：
+//   1) mode='mock' → is_mock=true 且 is_ai=false（现有固定 Mock 数据）
+//   2) mode='ai'   → is_ai=true 且 is_mock=false（真实模型或测试注入的模拟响应）
+//   3) is_test_simulation=true → 明确标注「AI 链路模拟测试，非真实 AI 生成」
+const VARIANT_FIELDS = ['title','body','translation','reason','use_case','risk_note'];
+
+function validateResponse(data){
+  if (!data || typeof data !== 'object') throw new Error('响应不是合法 JSON 对象');
+  if (data.ok !== true) throw new Error('响应 ok 不为 true，已拒绝展示（错误响应不是广告结果）');
+  if (!data.results || typeof data.results !== 'object')
+    throw new Error('响应缺少 results 字段，已拒绝展示');
+
+  const hasAllVariants = ORDER.every(k => data.results[k] && typeof data.results[k] === 'object');
+  if (!hasAllVariants) throw new Error('响应缺少完整的三种广告结果，已拒绝展示');
+  for (const k of ORDER){
+    for (const f of VARIANT_FIELDS){
+      const v = data.results[k][f];
+      if (typeof v !== 'string' || !v.trim())
+        throw new Error('响应中 ' + k + ' 的 ' + f + ' 字段缺失或为空，已拒绝展示');
+    }
+  }
+
+  const mode = data.mode;
+  if (mode === 'mock'){
+    if (data.is_mock !== true || data.is_ai === true)
+      throw new Error('mock 响应标识矛盾（is_mock/is_ai），已拒绝展示');
+    // 固定 Mock 数据永远不得被当作真实 AI 结果，无论其他标识如何。
+    return { kind: 'mock' };
+  }
+  if (mode === 'ai'){
+    if (data.is_ai !== true || data.is_mock !== false)
+      throw new Error('AI 响应标识矛盾（is_ai/is_mock），已拒绝展示');
+    // fail-closed（B_TWO_MODE_FAIL_CLOSED_1203）：is_test_simulation 必须是严格布尔值。
+    // true → AI 链路模拟；false → 才允许继续真实 AI 判定。
+    // 字段缺失 / null / 字符串 / 数字等任何非布尔值一律拒绝，绝不默认补 false，绝不回退 Mock。
+    const simFlag = data.is_test_simulation;
+    if (typeof simFlag !== 'boolean'){
+      const desc = simFlag === undefined ? '字段缺失'
+        : simFlag === null ? 'null'
+        : typeof simFlag + '（' + String(simFlag) + '）';
+      throw new Error('响应契约错误：is_test_simulation 缺失或非布尔值（' + desc + '），已拒绝展示');
+    }
+    if (simFlag === true) return { kind: 'ai-sim' };
+    if (!data.provider || !data.model)
+      throw new Error('AI 响应缺少 provider/model 标识，已拒绝展示');
+    return { kind: 'ai' };
+  }
+  throw new Error('未知响应模式「' + mode + '」，已拒绝展示');
+}
+
+const AI_SIM_NOTICE = '当前返回的是 AI 链路模拟测试结果，并未调用真实模型。';
+const AI_REAL_NOTICE = '本次文案由真实 AI 模型生成（已确认 mode=ai / is_ai=true / is_mock=false / 非测试模拟 / provider+model 有效），未经美国消费者测试，投放前请逐条人工核验。';
+
+async function generateMock(){
+  if (API_BUSY) return;
+  // 双模式（2026-12-02）：真实 AI 生成模式必须先取得内存 Token，未认证绝不发起 /api/generate。
+  if (!ACCESS_TOKEN){
+    bannerError('需要先获取访问令牌。', '本次未发送任何生成请求，请先完成评委口令认证。');
+    setMode('auth-needed', '尚未认证：请先输入评委口令获取访问令牌，再发起生成请求。', true);
+    setAuthStatus('error', '请先获取访问令牌；令牌仅在本页内存有效，刷新后需重新输入口令。');
+    $('result-body').innerHTML = '<div class="empty"><b>需要先获取访问令牌。</b><br>请在上方输入评委口令并点「获取访问令牌」，成功后才能发起生成请求。本次未发送任何生成请求。</div>';
+    return;
+  }
+  const text = $('original').value.trim();
+  if (!text){
+    $('err-original').classList.add('show'); $('original').classList.add('invalid');
+    $('original').focus(); bannerError('输入为空，已阻止请求。', '请填写中文原始广告内容。');
+    setMode('idle', '输入为空，已阻止请求。', false);
+    $('result-body').innerHTML = '<div class="empty">填写中文原始广告内容后点「生成本土化文案」。</div>';
+    return;
+  }
+  $('err-original').classList.remove('show'); $('original').classList.remove('invalid');
+  bannerPending();
+  API_BUSY = true;
+  const runBtn = $('run');
+  runBtn.disabled = true;
+  runBtn.innerHTML = '<span class="loading"></span>请求中…';
+  setMode('loading', '正在向本地接口 /api/generate 发送请求…', false);
+  API_CTRL = (typeof AbortController !== 'undefined') ? new AbortController() : null;
+  const timer = setTimeout(() => { if (API_CTRL) API_CTRL.abort(); }, API_TIMEOUT_MS);
+  const payload = {
+    original_text: text,
+    product_name: $('pname').value.trim(),
+    product_category: $('pcat').value.trim(),
+    product_features: $('facts').value.trim(),
+    target_market: 'US',
+    output_language: 'en',
+    channel: $('channel').value,
+    tone: $('tone').value,
+  };
+  // 补充创作信息：留空时**完全不写进请求**，等价于旧版请求格式（向后兼容）。
+  // creative_types 属于内部测试/评估用的机制标签，故意不做成普通用户控件。
+  const intent = $('intent').value.trim();
+  const audience = $('audience').value.trim();
+  if (intent) payload.marketing_intent = intent;
+  if (audience) payload.target_audience = audience;
+  // 85401: 每次点击生成一个幂等键。同一请求若超时/结果未知，用户可用同一键重试，
+  // 后端据此返回已保存结果或 in_progress，绝不重复调用模型、不重复计费。
+  // 前端超时后不会自动重发；重试必须由用户显式再次点击触发。
+  try {
+    payload.client_run_id = 'run_' + Date.now().toString(36) + '_' +
+      (window.crypto && crypto.randomUUID ? crypto.randomUUID().replace(/-/g,'') :
+       Math.random().toString(36).slice(2) + Math.random().toString(36).slice(2));
+  } catch (_e) {
+    payload.client_run_id = 'run_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2);
+  }
+  try {
+    // 1201 最终候选：每次生成请求都携带内存中的短期 Token；不落存储、不打日志、不进 URL。
+    const headers = { 'Content-Type': 'application/json', 'X-Access-Token': ACCESS_TOKEN };
+    const resp = await fetch(apiUrl('/api/generate'), {
+      method: 'POST',
+      headers: headers,
+      body: JSON.stringify(payload),
+      signal: API_CTRL ? API_CTRL.signal : undefined,
+    });
+    if (resp.status === 401){
+      clearToken('令牌无效或已过期（HTTP 401），已清除，请重新输入评委口令。');
+      bannerError('认证已失效（HTTP 401）。', '本页令牌已清除，请重新输入评委口令；本次未产生生成结果。');
+      setMode('auth-failed', 'HTTP 401：令牌无效或已过期，请重新输入评委口令。', true);
+      $('result-body').innerHTML = '<div class="empty"><b>认证已失效（HTTP 401）。</b><br>本页令牌已清除，请重新输入评委口令后再发起生成。本次未产生任何生成结果。</div>';
+      return;
+    }
+    if (resp.status === 429){
+      bannerError('请求过于频繁（HTTP 429）。', '请稍后再试，本次未产生生成结果。');
+      setMode('rate-limited', 'HTTP 429：请求过于频繁，请稍后再试。', true);
+      $('result-body').innerHTML = '<div class="empty"><b>请求过于频繁（HTTP 429）。</b><br>请稍后再试。本次未产生生成结果。</div>';
+      return;
+    }
+    if (resp.status === 503){
+      bannerError('服务暂不可用（HTTP 503）。', '本次未产生生成结果，页面不会伪装成生成成功。');
+      setMode('unavailable', 'HTTP 503：服务暂不可用，本次未生成。', true);
+      $('result-body').innerHTML = '<div class="empty"><b>服务暂不可用（HTTP 503）。</b><br>本次未产生生成结果，页面不会伪装成生成成功，请稍后重试。</div>';
+      return;
+    }
+    let data;
+    try { data = await resp.json(); }
+    catch (e) { throw new Error('服务器返回的不是有效 JSON（HTTP ' + resp.status + '）'); }
+    if (!resp.ok){
+      const detail = data && (data.detail || data.message);
+      throw new Error('服务器返回 HTTP ' + resp.status + (detail ? '：' + (typeof detail === 'string' ? detail : JSON.stringify(detail)) : ''));
+    }
+    // 严格校验：标识矛盾 / 字段缺失 / 结果不完整 → 抛错，不展示为成功
+    const kind = validateResponse(data).kind;
+    if (kind === 'mock'){
+      // Mock 固定测试数据：绝不显示真实 AI 成功，也不得作为本次真实结果展示。
+      setMode('mock', MOCK_NOTICE + '（message：' + (data.message || '') + '）', true);
+      $('banner-text').innerHTML = '<b>' + esc(MOCK_NOTICE) + '</b><br>' +
+        '服务端当前运行在 Mock 模式；本页不会把固定测试数据当作本次真实 AI 生成结果。';
+    } else if (kind === 'ai-sim'){
+      const simMsg = (data.message && data.message.indexOf('AI 链路模拟测试') >= 0) ? data.message : AI_SIM_NOTICE;
+      setMode('ai-sim', simMsg, true);
+      // 顶部横幅同步更新，避免仍显示「返回固定测试数据」造成描述不一致
+      $('banner-text').innerHTML = '<b>' + esc(AI_SIM_NOTICE) + '</b><br>' +
+        '后端已注入测试用模拟 Provider，返回的是模拟响应，<b>并未调用真实模型</b>；' +
+        '如需退出，点上方「离线示例模式」。';
+    } else {
+      setMode('ai', AI_REAL_NOTICE + '（provider：' + (data.provider || '?') + ' / model：' + (data.model || '?') + '）', true);
+      $('banner-text').innerHTML = '<b>' + esc(AI_REAL_NOTICE) + '</b><br>' +
+        '本次文案由真实模型生成；如需退出，点上方「离线示例模式」。';
+    }
+    renderApiResults(data.results);
+  } catch (e){
+    let msg = '请求失败：' + (e && e.message ? e.message : String(e));
+    if (e && e.name === 'AbortError'){
+      // 85401: 前端超时不等于服务端未执行。绝不自动重发；明确告知"结果未知"，
+      // 由用户决定是否用同一幂等键重试（后端会返回已存结果/in_progress，不重复调用模型）。
+      bannerError('本次生成结果未知，未自动重试。', '前端已停止等待，但服务端可能仍在执行或已完成；本页不显示任何“真实 AI 实时生成”标记。');
+      setMode('uncertain', '请求超时（超过 ' + (API_TIMEOUT_MS/1000) +
+        ' 秒）：服务端可能仍在处理，结果未知。本页不会自动重试；如需查询，请稍后用同样内容再次点击生成。', true);
+      $('err-original').classList.remove('show'); $('original').classList.remove('invalid');
+      $('result-body').innerHTML = '<div class="empty"><b>本次生成结果未知，未自动重试。</b><br>' +
+        '前端已停止等待，但服务端可能仍在执行或已完成。请用相同内容稍后重试；后端会按幂等键返回已保存结果或处理中状态，不会重复调用模型或重复计费。<br>' +
+        '在此之前，本页不显示任何"真实 AI 实时生成"标记。</div>';
+      return;  // 不自动重发；finally 仍会恢复按钮状态
+    }
+    else if (e instanceof TypeError) msg = '无法连接本地接口，请确认已启动 uvicorn 并通过 http://127.0.0.1:8000/create 打开本页。';
+    apiError(msg);
+  } finally {
+    clearTimeout(timer);
+    API_BUSY = false;
+    API_CTRL = null;
+    runBtn.disabled = false;
+    runBtn.textContent = '生成本土化文案';
+  }
+}
+
+function generate(){
+  if (UI_MODE === 'mock'){ generateMock(); return; }
+  const text = $('original').value.trim();
+  if (!text){
+    $('err-original').classList.add('show'); $('original').classList.add('invalid');
+    $('original').focus(); setMode('idle', '输入为空，已阻止生成。', false);
+    $('result-body').innerHTML = '<div class="empty">填写中文原始广告内容后点「生成本土化文案」。</div>';
+    return;
+  }
+  $('err-original').classList.remove('show'); $('original').classList.remove('invalid');
+
+  // 85375 保护①：输入有效性门槛。纯数字/纯符号/纯英文/空白等无语义输入在此拦截，
+  // 不进入任何案例匹配，不展示任何案例正文或三套文案。
+  const validity = checkInputValidity(text);
+  if (!validity.ok){
+    bannerError('输入无效，已阻止请求。', validity.msg);
+    setMode('idle', validity.msg + ' 未展示任何参考案例。', false);
+    $('result-body').innerHTML = '<div class="empty"><b>请输入有效的中文广告文案。</b><br>' + esc(validity.msg) + ' 当前为离线参考模式，不会为无语义内容展示不相关案例。</div>';
+    return;
+  }
+
+  if (!CASES.length){
+    bannerError('离线案例不可用。', '缺少预置案例时无法演示，请检查数据注入。');
+    setMode('error', '离线案例数据缺失：本页无法演示，请检查离线案例数据注入。', true);
+    $('result-body').innerHTML = '<div class="empty"><b>离线案例不可用。</b><br>本页为纯离线页面，不调用模型；缺少预置案例时无法生成或参考。请确认数据文件已正确注入。</div>';
+    return;
+  }
+
+  let match = null;
+  for (const c of CASES){ if (norm(text) === norm(c.input.original_zh)){ match = c; break; } }
+
+  if (match){
+    loadCaseIntoForm(match);
+    if (match.source_realm === 'real_qwen_85364'){
+      setMode('realsample', '真实 Qwen 评测样本 · ' + match.source_group + '（85364 正式评测输出逐字回填，非针对本次输入实时生成，非 Mock/人工编写）。', false);
+    } else {
+      setMode('preset', '内容与预置案例匹配，以下为人工编写的三型文案（非 AI 实时生成）。', false);
+    }
+    renderVariants(match);
+    return;
+  }
+
+  // 85375 保护②：案例相似度门槛。基于纯文本 bigram 相似度（不受表单字段加分影响）。
+  // 未达门槛则明确提示"未找到相关参考案例"，不展示低相关案例的任何标题/正文/回译/理由。
+  const best = findBest(text);
+  if (!best.c || !isFinite(best.textScore) || best.textScore < MIN_CASE_SIMILARITY){
+    const pct = (!best.c || !isFinite(best.textScore)) ? 0 : Math.round(Math.max(0, Math.min(1, best.textScore)) * 100);
+    setMode('idle', '未找到相关参考案例。您输入的文案与预置案例的文本相似度约 ' + pct + '%，低于参考门槛 ' + Math.round(MIN_CASE_SIMILARITY*100) + '%；为避免误导，不展示不相关案例。', false);
+    $('result-body').innerHTML = '<div class="empty"><b>未找到相关参考案例。</b><br>当前输入为离线参考模式，仅在文案与预置案例足够相似时展示参考案例；本页不调用任何模型，也不是针对本次输入的实时生成结果。</div>';
+    return;
+  }
+  const pct = Math.round(Math.max(0, Math.min(1, best.textScore)) * 100);
+  setMode('reference', '当前离线模式没有实时生成能力。未找到完全匹配案例，以下为最相似的参考案例（文本相似度约 ' + pct + '%），仅作改写思路参考，并非针对您输入的内容生成。', true);
+  renderVariants(best.c);
+}
+
+function selectCase(c){
+  loadCaseIntoForm(c);
+  if (c.source_realm === 'real_qwen_85364'){
+    setMode('realsample', '已载入真实 Qwen 评测样本「' + c.name + ' · ' + c.source_group + '」：85364 正式评测的模型真实输出逐字回填，非 Mock、非人工编写、非针对本次输入实时生成。' + (c.source_notice || ''), false);
+  } else {
+    setMode('preset', '已载入预置案例「' + c.name + '」，以下为人工编写的三型文案（非 AI 实时生成）。', false);
+  }
+  renderVariants(c);
+}
+
+function init(){
+  if (!CASES.length){
+    setMode('error', '离线案例不可用', false);
+    $('result-body').innerHTML = '<div class="empty"><b>离线案例数据缺失。</b><br>本页为纯离线页面，不调用模型；请确认数据文件已正确注入后刷新。</div>';
+  }
+  const realCount = CASES.filter(c => c.source_realm === 'real_qwen_85364').length;
+  $('stats').innerHTML = '<span class="stat">预置案例 <b>' + CASES.length + '</b> 组</span>' +
+    (realCount ? '<span class="stat">真实 Qwen 样本 <b>' + realCount + '</b> 组</span>' : '') +
+    '<span class="stat">文案类型 <b>3</b> 种</span>' +
+    '<span class="stat">市场 <b>美国</b></span><span class="stat">输出 <b>英语</b></span>';
+  const chips = $('chips'); chips.innerHTML = '';
+  CASES.forEach((c, idx) => {
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = 'chip' + (c.source_realm === 'real_qwen_85364' ? ' real-qwen' : ''); b.dataset.id = c.id;
+    b.textContent = (idx + 1) + '. ' + c.name + ' · ' + c.input.channel + ' / ' + c.input.tone;
+    b.addEventListener('click', () => selectCase(c));
+    chips.appendChild(b);
+  });
+  const isHttp = location.protocol === 'http:' || location.protocol === 'https:';
+  function setUiMode(mode){
+    if (mode === 'mock' && !isHttp){
+      toast('真实 AI 生成需通过 http(s) 服务打开；当前为 file://，保持离线模式');
+      return;
+    }
+    UI_MODE = mode;
+    $('tab-offline').classList.toggle('active', mode === 'offline');
+    $('tab-mock').classList.toggle('active', mode === 'mock');
+    // B-双模式（2026-12-02）：认证框只在真实 AI 生成模式出现。
+    // 离线示例模式不调用 /api/access，也不调用 /api/generate，不应看到口令输入窗口。
+    const authBox = $('auth-box');
+    if (authBox){ authBox.style.display = mode === 'mock' ? '' : 'none'; }
+    $('api-hint').textContent = mode === 'mock'
+      ? '需要先通过评委口令认证。认证成功后，用户主动提交内容，系统通过安全接口请求真实模型；只有确认收到真实模型响应时，才显示真实 AI 生成结果。'
+      : '离线模式展示预置人工案例，不发起任何网络请求，也不需要评委口令。';
+    $('banner-text').innerHTML = mode === 'mock'
+      ? '<b>当前为真实 AI 生成模式：需先通过评委口令认证，认证成功后由用户主动提交内容请求真实模型。</b><br>只有确认收到真实模型响应时才显示真实 AI 生成结果；若服务端返回 Mock 或测试模拟响应，将明确提示且不冒充真实 AI。如需退出，点上方「离线示例模式」。'
+      : '<b>当前为离线演示模式，展示的是预置案例，不代表 AI 实时生成结果。</b><br>本页不调用任何模型或接口，也不需要评委口令。输入内容只会与本地预置案例匹配；未匹配时会明确提示，并把最相似的案例标注为「参考案例」。';
+    $('run').textContent = mode === 'mock' ? '生成真实 AI 文案' : '生成本土化文案';
+    setMode('idle', mode === 'mock' ? MOCK_NOTICE : '等待输入（离线示例，无需认证）', mode === 'mock');
+    $('result-body').innerHTML = '<div class="empty">' +
+      (mode === 'mock' ? '填写内容并完成评委口令认证后，点「生成真实 AI 文案」请求真实模型。' :
+       '填写中文原始广告内容后点「生成本土化文案」，或点击左侧预置案例直接查看完整改写结果。') + '</div>';
+  }
+  $('tab-offline').addEventListener('click', () => setUiMode('offline'));
+  $('tab-mock').addEventListener('click', () => setUiMode('mock'));
+  if (!isHttp){ $('tab-mock').disabled = true; $('tab-mock').title = '需通过 http(s) 服务打开'; }
+  // 1201 最终候选：认证 UI 独立绑定；按钮点击和口令框回车均可触发。
+  (function bindAuthUI(){
+    const btn = $('auth-btn'), pw = $('passcode');
+    if (btn && typeof btn.addEventListener === 'function'){
+      btn.addEventListener('click', function(){ authenticate(); });
+    }
+    if (pw && typeof pw.addEventListener === 'function'){
+      pw.addEventListener('keydown', function(e){
+        if (e && (e.key === 'Enter' || e.keyCode === 13)){ e.preventDefault && e.preventDefault(); authenticate(); }
+      });
+    }
+  })();
+  $('run').addEventListener('click', generate);
+  $('reset').addEventListener('click', () => {
+    ['original','pname','pcat','facts','intent','audience'].forEach(id => $(id).value = '');
+    $('err-original').classList.remove('show'); $('original').classList.remove('invalid');
+    activeId = null; document.querySelectorAll('.chip').forEach(el => el.classList.remove('active'));
+    setMode('idle', '等待输入', false);
+    $('result-body').innerHTML = '<div class="empty">填写左侧中文原始广告内容后点「生成本土化文案」，或点击左侧预置案例直接查看完整改写结果。</div>';
+  });
+  $('original').addEventListener('input', () => {
+    $('err-original').classList.remove('show'); $('original').classList.remove('invalid');
+  });
+  // B-离线免口令（2026-12-02）：显式应用初始离线态；刷新后同样不显示口令窗口、不触碰认证接口。
+  setUiMode('offline');
+}
+init();
+</script>
+</body>
+</html>
