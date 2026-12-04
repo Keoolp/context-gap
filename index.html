@@ -903,8 +903,9 @@ function toast(msg){
 
 function setMode(kind, note, warn){
   const b = $('mode-badge'), n = $('mode-note');
-  b.className = 'mode-badge ' + (kind || 'idle');
+  b.className = 'mode-badge ' + (kind === 'generated' ? 'preset' : (kind || 'idle'));
   b.textContent = ({preset:'已载入预置案例', reference:'参考案例 · 非实时生成', idle:'等待输入', error:'数据不可用',
+    generated:'已生成 ✅',
     mock:'Mock 固定测试数据 · 非真实 AI 生成', loading:'请求中…',
     pending:'结果未知 · 稍后可用同一请求查询', uncertain:'结果未知 · 未自动重试',
     realsample:'预置 · 真实 Qwen 评测样本（85364）',
@@ -913,6 +914,20 @@ function setMode(kind, note, warn){
     'auth-failed':'认证失败', 'rate-limited':'请求过于频繁', 'unavailable':'服务暂不可用'})[kind] || kind;
   n.textContent = note || '';
   n.className = 'mode-note' + (warn ? ' warnbox' : '');
+}
+
+/* B_R21_FIX_1204：生成完成后的状态标记与滚动。
+   严格只在结果已真正渲染进 DOM 后由调用方触发；失败/未生成/拒绝展示路径不调用。
+   不改变来源真实性标注：来源说明由 sourceNote 原样保留在 mode-note。 */
+function scrollBToTop(){
+  try{
+    var reduce = (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+    window.scrollTo({top:0, left:0, behavior: reduce ? 'auto' : 'smooth'});
+  }catch(e){ try{ window.scrollTo(0,0); }catch(_e){} }
+}
+function markBGenerated(sourceNote, warn){
+  setMode('generated', sourceNote, warn);   // badge 显示「已生成 ✅」；sourceNote 保留来源与真实性说明
+  scrollBToTop();                            // 在结果渲染完成后才滚动，避免请求刚开始就跳走
 }
 
 let ACCESS_TOKEN = null;          // 短期访问令牌：仅页面内存
@@ -1134,10 +1149,11 @@ function renderVariants(c){
   }
   if (!wrap.children.length){
     body.innerHTML = '<div class="empty">该案例没有可展示的文案数据。</div>';
-    return;
+    return false;
   }
   body.appendChild(wrap);
   function field(k, html){ return '<div class="field"><div class="k">' + esc(k) + '</div>' + html + '</div>'; }
+  return true;   // B_R21_FIX_1204：真正渲染出卡片才返回 true，供调用方判断是否标记「已生成」
 }
 
 // 把后端 mock results（title/body/translation/reason/use_case/risk_note）
@@ -1155,7 +1171,7 @@ function renderApiResults(results){
     for (const [src, dst] of Object.entries(map)) v[dst] = r[src] ?? '';
     adapted.variants[key] = v;
   }
-  renderVariants(adapted);
+  return renderVariants(adapted);   // B_R21_FIX_1204：透传渲染结果，供真实 AI 成功分支判断是否滚动
 }
 
 // FINAL_CLEANUP_1203：横幅状态工具。任何一次尝试都显式设置横幅，杜绝沿用上一条结果的提示。
@@ -1321,11 +1337,16 @@ async function generateMock(){
     }
     // 严格校验：标识矛盾 / 字段缺失 / 结果不完整 → 抛错，不展示为成功
     const kind = validateResponse(data).kind;
+    // R21_B_THREE_ISSUES_FIX_1204：先渲染，再更新状态与滚动；
+    // 空结果 / 不可渲染结果一律拒绝展示，绝不提前标记成功或主动回顶。
+    const rendered = renderApiResults(data.results);
+    if (!rendered) throw new Error('AI 响应结果为空或不可渲染，已拒绝展示');
     if (kind === 'mock'){
       // Mock 固定测试数据：绝不显示真实 AI 成功，也不得作为本次真实结果展示。
       setMode('mock', MOCK_NOTICE + '（message：' + (data.message || '') + '）', true);
       $('banner-text').innerHTML = '<b>' + esc(MOCK_NOTICE) + '</b><br>' +
         '服务端当前运行在 Mock 模式；本页不会把固定测试数据当作本次真实 AI 生成结果。';
+      scrollBToTop();
     } else if (kind === 'ai-sim'){
       const simMsg = (data.message && data.message.indexOf('AI 链路模拟测试') >= 0) ? data.message : AI_SIM_NOTICE;
       setMode('ai-sim', simMsg, true);
@@ -1333,12 +1354,12 @@ async function generateMock(){
       $('banner-text').innerHTML = '<b>' + esc(AI_SIM_NOTICE) + '</b><br>' +
         '后端已注入测试用模拟 Provider，返回的是模拟响应，<b>并未调用真实模型</b>；' +
         '如需退出，点上方「离线示例模式」。';
+      scrollBToTop();
     } else {
-      setMode('ai', AI_REAL_NOTICE + '（provider：' + (data.provider || '?') + ' / model：' + (data.model || '?') + '）', true);
+      markBGenerated(AI_REAL_NOTICE + '（provider：' + (data.provider || '?') + ' / model：' + (data.model || '?') + '）', true);
       $('banner-text').innerHTML = '<b>' + esc(AI_REAL_NOTICE) + '</b><br>' +
         '本次文案由真实模型生成；如需退出，点上方「离线示例模式」。';
     }
-    renderApiResults(data.results);
   } catch (e){
     let msg = '请求失败：' + (e && e.message ? e.message : String(e));
     if (e && e.name === 'AbortError'){
@@ -1397,12 +1418,12 @@ function generate(){
 
   if (match){
     loadCaseIntoForm(match);
-    if (match.source_realm === 'real_qwen_85364'){
-      setMode('realsample', '真实 Qwen 评测样本 · ' + match.source_group + '（85364 正式评测输出逐字回填，非针对本次输入实时生成，非 Mock/人工编写）。', false);
-    } else {
-      setMode('preset', '内容与预置案例匹配，以下为人工编写的三型文案（非 AI 实时生成）。', false);
-    }
-    renderVariants(match);
+    const srcNote = (match.source_realm === 'real_qwen_85364')
+      ? '真实 Qwen 评测样本 · ' + match.source_group + '（85364 正式评测输出逐字回填，非针对本次输入实时生成，非 Mock/人工编写）。'
+      : '内容与预置案例匹配，以下为人工编写的三型文案（非 AI 实时生成）。';
+    const rendered = renderVariants(match);
+    if (rendered) markBGenerated(srcNote, false);   // 成功渲染后才标记「已生成」并回到顶部
+    else setMode('error', '案例数据缺失，未能生成结果。', true);
     return;
   }
 
@@ -1416,8 +1437,10 @@ function generate(){
     return;
   }
   const pct = Math.round(Math.max(0, Math.min(1, best.textScore)) * 100);
-  setMode('reference', '当前离线模式没有实时生成能力。未找到完全匹配案例，以下为最相似的参考案例（文本相似度约 ' + pct + '%），仅作改写思路参考，并非针对您输入的内容生成。', true);
-  renderVariants(best.c);
+  const refNote = '当前离线模式没有实时生成能力。未找到完全匹配案例，以下为最相似的参考案例（文本相似度约 ' + pct + '%），仅作改写思路参考，并非针对您输入的内容生成。';
+  const rendered = renderVariants(best.c);
+  if (rendered) markBGenerated(refNote, true);      // 成功渲染参考案例后才标记「已生成」并回到顶部
+  else setMode('error', '参考案例无有效文案数据，未能生成结果。', true);
 }
 
 function selectCase(c){
