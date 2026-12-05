@@ -905,6 +905,7 @@ function setMode(kind, note, warn){
   const b = $('mode-badge'), n = $('mode-note');
   b.className = 'mode-badge ' + (kind === 'generated' ? 'preset' : (kind || 'idle'));
   b.textContent = ({preset:'已载入预置案例', reference:'参考案例 · 非实时生成', idle:'等待输入', error:'数据不可用',
+    'no-case':'未找到参考案例',
     generated:'已生成 ✅',
     mock:'Mock 固定测试数据 · 非真实 AI 生成', loading:'请求中…',
     pending:'结果未知 · 稍后可用同一请求查询', uncertain:'结果未知 · 未自动重试',
@@ -1392,6 +1393,7 @@ function generate(){
     $('err-original').classList.add('show'); $('original').classList.add('invalid');
     $('original').focus(); setMode('idle', '输入为空，已阻止生成。', false);
     $('result-body').innerHTML = '<div class="empty">填写中文原始广告内容后点「生成本土化文案」。</div>';
+    scrollBToTop();   // ROOT_FIX_1205：点击生成后回顶，状态提示可见
     return;
   }
   $('err-original').classList.remove('show'); $('original').classList.remove('invalid');
@@ -1403,6 +1405,7 @@ function generate(){
     bannerError('输入无效，已阻止请求。', validity.msg);
     setMode('idle', validity.msg + ' 未展示任何参考案例。', false);
     $('result-body').innerHTML = '<div class="empty"><b>请输入有效的中文广告文案。</b><br>' + esc(validity.msg) + ' 当前为离线参考模式，不会为无语义内容展示不相关案例。</div>';
+    scrollBToTop();   // ROOT_FIX_1205：点击生成后回顶
     return;
   }
 
@@ -1410,6 +1413,7 @@ function generate(){
     bannerError('离线案例不可用。', '缺少预置案例时无法演示，请检查数据注入。');
     setMode('error', '离线案例数据缺失：本页无法演示，请检查离线案例数据注入。', true);
     $('result-body').innerHTML = '<div class="empty"><b>离线案例不可用。</b><br>本页为纯离线页面，不调用模型；缺少预置案例时无法生成或参考。请确认数据文件已正确注入。</div>';
+    scrollBToTop();   // ROOT_FIX_1205：点击生成后回顶
     return;
   }
 
@@ -1432,8 +1436,10 @@ function generate(){
   const best = findBest(text);
   if (!best.c || !isFinite(best.textScore) || best.textScore < MIN_CASE_SIMILARITY){
     const pct = (!best.c || !isFinite(best.textScore)) ? 0 : Math.round(Math.max(0, Math.min(1, best.textScore)) * 100);
-    setMode('idle', '未找到相关参考案例。您输入的文案与预置案例的文本相似度约 ' + pct + '%，低于参考门槛 ' + Math.round(MIN_CASE_SIMILARITY*100) + '%；为避免误导，不展示不相关案例。', false);
-    $('result-body').innerHTML = '<div class="empty"><b>未找到相关参考案例。</b><br>当前输入为离线参考模式，仅在文案与预置案例足够相似时展示参考案例；本页不调用任何模型，也不是针对本次输入的实时生成结果。</div>';
+    // ROOT_FIX_1205 问题1核心：低相似度未匹配是明确失败状态，不得停在「等待输入」，也不得伪造「已生成」。
+    setMode('no-case', '未找到参考案例。您输入的文案与预置案例的文本相似度约 ' + pct + '%，低于参考门槛 ' + Math.round(MIN_CASE_SIMILARITY*100) + '%；为避免误导，不展示不相关案例。', false);
+    $('result-body').innerHTML = '<div class="empty"><b>未找到参考案例。</b><br>当前输入为离线参考模式，仅在文案与预置案例足够相似时展示参考案例；本页不调用任何模型，也不是针对本次输入的实时生成结果。</div>';
+    scrollBToTop();   // ROOT_FIX_1205：状态已更新为真实失败原因，回顶确保用户看见
     return;
   }
   const pct = Math.round(Math.max(0, Math.min(1, best.textScore)) * 100);
@@ -1450,7 +1456,8 @@ function selectCase(c){
   } else {
     setMode('preset', '已载入预置案例「' + c.name + '」，以下为人工编写的三型文案（非 AI 实时生成）。', false);
   }
-  renderVariants(c);
+  var rendered = renderVariants(c);
+  if (rendered) scrollBToTop();   // ROOT_FIX_1205：直接点击预置案例卡片，结果渲染完成后回顶
 }
 
 function init(){
