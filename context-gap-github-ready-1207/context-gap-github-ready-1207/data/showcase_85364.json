@@ -1,0 +1,103 @@
+{
+  "meta": {
+    "version": "showcase-85364-real-samples-v1",
+    "mode": "real-qwen-evaluation-sample",
+    "source_task": "85364",
+    "source_prompt_version": "85362-fixed",
+    "source_model": "qwen3.7-flash",
+    "notice": "真实 Qwen 评测样本 · 来源 85364 正式六组评测（qwen3.7-flash / 85362-fixed prompt）。英文文案与中文回译均为模型真实输出逐字回填，未经改写；未经美国消费者测试，投放前请人工核验。",
+    "integrity": "本文件由 85364 execution_result_85364.json 的 full_content 字段逐字提取包装；英文文案/中文回译/改写理由/场景/风险提示均为真实模型输出，未手写改造。"
+  },
+  "cases": [
+    {
+      "id": "tc10b-berry-good",
+      "name": "真实样本 · 草莓酸奶杯（莓/美双关）",
+      "source_realm": "real_qwen_85364",
+      "source_group": "TC-10_B",
+      "source_request_id": "chatcmpl-ee6d79fb-4dfe-92cb-95ca-741205832179",
+      "source_prompt_version": "85362-fixed",
+      "source_notice": "真实 Qwen 评测样本 · 来源 85364 正式六组评测（qwen3.7-flash / 85362-fixed prompt）。英文文案与中文回译均为模型真实输出逐字回填，未经改写；未经美国消费者测试，投放前请人工核验。",
+      "input": {
+        "original_zh": "「莓」好一天，从这一杯开始。",
+        "product_name": "草莓酸奶杯",
+        "product_category": "食品饮料 / 酸奶",
+        "product_facts": "含草莓果料的杯装酸奶，冷藏即食",
+        "channel": "Instagram",
+        "tone": "年轻活泼",
+        "marketing_intent": "把草莓口味与「美好早晨」的情绪联系起来，促成早餐场景消费。",
+        "target_audience": ""
+      },
+      "variants": {
+        "emotional": {
+          "title_en": "A Berry Good Way to Wake Up",
+          "body_en": "Packed with real strawberry pieces and smooth yogurt, this chilled cup is ready when you are. Grab it straight from the fridge and let the sweet, fruity flavor set a fresh pace for your morning.",
+          "back_translation_zh": "一个很棒的醒来方式。装满真实草莓块和顺滑酸奶，这款冷藏杯装产品在你准备好时即可食用。直接从冰箱取出，让甜美果味为你的早晨设定轻快的节奏。",
+          "reason_zh": "原文利用“莓/美”谐音将水果口味与“美好一天”的情绪绑定。英文版本改用美式口语中高频出现的“Berry Good”双关（berry既指代草莓，又谐音very），保留原句的轻松俏皮感与晨间情绪联想，同时补全了中文隐含的因果逻辑（通过具体风味体验自然过渡到早晨节奏）。语气贴合Instagram年轻受众的阅读习惯，侧重生活场景的自然融入，避免中式省略导致的语义跳跃。",
+          "use_case_zh": "适合Instagram图文或Stories投放，搭配清晨自然光、冰箱取物或办公桌早餐的场景图。可配合#MorningRoutine #YogurtLover #BreakfastVibes等标签，用于品牌日常内容或生活方式类KOL合作。",
+          "culture_risk_zh": "“Berry Good”为英语常见习语变体，文化接受度高且无负面歧义。需人工核验实际包装上的“冷藏即食”说明是否与本地冷链配送标准一致，避免消费者误购常温存放后影响口感或引发投诉。"
+        },
+        "conversion": {
+          "title_en": "Real Strawberries. Chilled & Ready.",
+          "body_en": "Loaded with actual strawberry pieces and blended into smooth yogurt, this cup is designed for convenience. Keep it in the fridge, grab it when you’re hungry, and enjoy a straightforward, fruity breakfast without the prep work. Tap to add to your cart.",
+          "back_translation_zh": "真实的草莓。冷藏即享。这款杯装产品含有真实草莓块并混合成顺滑酸奶，专为便捷设计。放在冰箱里，饿了就拿出来，享受无需准备的清爽果味早餐。点击加入购物车。",
+          "reason_zh": "转化型文案需降低认知门槛，直接突出“含真实草莓果料”与“冷藏即食”的核心卖点。标题采用美式电商常用的三段式短句结构，强化视觉节奏与记忆点；正文用“designed for convenience”“without the prep work”替代中文隐含的“省事/方便”，符合美国消费者对即食食品的决策逻辑。行动引导使用平台通用话术“Tap to add to your cart”，不虚构限时、库存或折扣信息，保持合规且高效，适配IG Shopping链路。",
+          "use_case_zh": "适合Instagram Feed信息流广告或Shopping Ads，配合产品特写图与清晰的价格/规格展示。适用于搜索意图明确的精准流量投放或再营销环节。",
+          "culture_risk_zh": "“Real strawberries”需确保配料表确实含有可见果粒而非仅香精调味，否则可能触发FTC对“real/actual”一词的合规审查。建议投放前核对成分表与包装宣称的一致性。"
+        },
+        "concise": {
+          "title_en": "Chilled. Fruity. Ready.",
+          "body_en": "A yogurt cup packed with real strawberry pieces, kept cold and ready to eat. Simple fuel for your morning.",
+          "back_translation_zh": "冷藏。果香。即享。一款装满真实草莓块的杯装酸奶，保持低温且随时可食。为你早晨提供的简单能量。",
+          "reason_zh": "简洁版针对Instagram快速滑动场景，砍掉所有修饰性从句，仅保留“冷藏”“含真实草莓果料”“即食”三个核心信息点。采用美式广告常用的名词+形容词并列结构制造停顿节奏，降低阅读负荷。未添加任何效果承诺或促销暗示，严格遵循输入事实，适合预算有限或测试期素材的快速验证。",
+          "use_case_zh": "适合Instagram Reels封面文字、动态贴纸或信息流首屏强曝光素材。也可用于A/B测试中的对照组文案，或与高饱和度视觉设计搭配使用。",
+          "culture_risk_zh": "极简表达可能弱化品牌个性，需配合高辨识度视觉设计（如鲜明草莓色、杯身轮廓）弥补文字信息量不足。投放前确认“ready to eat”在本地语境中是否会被误解为“免洗即食水果”，建议配图明确为酸奶制品。"
+        }
+      }
+    },
+    {
+      "id": "tc20b-wear-the-wow",
+      "name": "真实样本 · 骨传导耳机（一戴惊人）",
+      "source_realm": "real_qwen_85364",
+      "source_group": "TC-20_B",
+      "source_request_id": "chatcmpl-9adbcbbc-d371-922f-a3b2-90ca55b75c53",
+      "source_prompt_version": "85362-fixed",
+      "source_notice": "真实 Qwen 评测样本 · 来源 85364 正式六组评测（qwen3.7-flash / 85362-fixed prompt）。英文文案与中文回译均为模型真实输出逐字回填，未经改写；未经美国消费者测试，投放前请人工核验。",
+      "input": {
+        "original_zh": "一「戴」惊人。",
+        "product_name": "新品骨传导耳机",
+        "product_category": "数码产品 / 音频新品",
+        "product_facts": "骨传导耳机，开放耳道设计，新品上市",
+        "channel": "TikTok",
+        "tone": "年轻活泼",
+        "marketing_intent": "借成语改编制造新品记忆点，传达「戴上即惊艳」的体验期待。",
+        "target_audience": ""
+      },
+      "variants": {
+        "emotional": {
+          "title_en": "Put It On. Feel the Shift.",
+          "body_en": "Step into your day with an open-ear design. Our new bone conduction headphones deliver audio that keeps you connected to your surroundings. Fresh release, ready for your routine.",
+          "back_translation_zh": "戴上它。感受变化。带着开放耳道设计开启新的一天。我们的全新骨传导耳机提供能让你与环境保持连接的音质。新品上市，随时融入你的日常。",
+          "reason_zh": "原文“一戴惊人”利用成语谐音制造记忆点，传递佩戴后的惊艳体验。美式短视频语境中较少直接使用成语改编，因此转为“Put It On. Feel the Shift.”的节奏型短句，保留“佩戴动作+体验升级”的核心逻辑。正文严格基于输入提供的“骨传导”“开放耳道”“新品上市”事实进行情绪化重构，侧重开放耳道带来的场景融入感，贴合TikTok年轻用户对真实生活场景的偏好。因输入信息有限，文案仅基于原始广告内容改写，未补充任何声学参数或舒适度测试数据。",
+          "use_case_zh": "适合TikTok信息流视频前3秒抓人，搭配用户日常通勤、户外或轻运动场景的实拍画面，用于建立品牌好感与新品认知。",
+          "culture_risk_zh": "“Feel the Shift”属主观体验描述，需人工核验品牌是否允许此类偏感性的营销表述；若需严格对应技术参数，建议替换为更直白的描述。另因输入信息有限，投放前建议补充实际佩戴反馈或声学测试数据以增强说服力。"
+        },
+        "conversion": {
+          "title_en": "Open Ears. Clear Sound. New Drop.",
+          "body_en": "Discover our new bone conduction headphones, built with an open-ear design. Enjoy balanced audio without blocking your environment. Tap to shop the latest release.",
+          "back_translation_zh": "发现我们的全新骨传导耳机，采用开放耳道设计。享受平衡音质且不阻挡环境音。点击选购最新上市款。",
+          "reason_zh": "转化型文案需直接呈现核心卖点并引导行动。将中文成语的“惊艳”意图转化为美式电商常用的“痛点解决+功能陈述”结构（Open Ears / Clear Sound），符合TikTok用户快速扫视的阅读习惯。标题采用三段式关键词排列，便于算法抓取与用户一眼识别。严格限定于输入提供的三项事实，未引入折扣、销量或对比竞品话术。因输入信息有限，文案仅基于原始广告内容改写，重点突出“开放耳道”与“新品上市”的购买动机。",
+          "use_case_zh": "适用于TikTok Shop商品页头图、搜索广告或带货直播贴片，强调功能清晰度与直接购买引导。",
+          "culture_risk_zh": "“without blocking your environment”是对开放耳道设计的客观描述，但需人工核对产品实际漏音控制水平与声学隔离数据，确保不超出输入事实范围后再投放。另建议补充具体适用人群或使用场景以提升转化率。"
+        },
+        "concise": {
+          "title_en": "Your Ears, Unblocked.",
+          "body_en": "New bone conduction headphones with an open-ear design. Step into open sound and daily readiness. Tap to explore.",
+          "back_translation_zh": "你的耳朵，不被阻塞。采用开放耳道设计的全新骨传导耳机。步入开放音质与日常就绪状态。点击探索。",
+          "reason_zh": "简洁版聚焦最短路径传达产品信息。以“Unblocked”双关“物理不堵耳道”与“听觉不受限”，替代原文成语的文字游戏，符合美国短视频广告“少即是多”的视觉排版习惯。句式极简化，适配移动端快速滑动场景。所有描述均严格锚定输入中的“骨传导”“开放耳道”“新品”三项事实，无额外延展。因输入信息有限，文案仅基于原始广告内容改写，通过精简句式降低阅读门槛。",
+          "use_case_zh": "适合TikTok竖屏封面图文案、Banner广告或KOL口播字幕条，用于预算有限或需高频轮播的测试期投放。",
+          "culture_risk_zh": "“Unblocked”在部分医疗或听力辅助语境中可能有特定行业含义，需人工核验该词在消费电子类目中的通用接受度，避免产生歧义。另因输入信息有限，建议补充产品重量、续航或兼容设备等基础参数后再进行大规模投放。"
+        }
+      }
+    }
+  ]
+}
