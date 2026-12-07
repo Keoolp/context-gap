@@ -1,0 +1,98 @@
+{
+  "version": "2026-12-06.v1",
+  "note": "提示词回归用黄金集。每条为一条中文广告语 + 可选产品信息。expectedFocus 是人工标注的观察重点，不是唯一正确答案。用于比较不同提示词版本的 JSON 合法率、评分稳定性、问题命中率与改写质量。",
+  "targetMarket": "US",
+  "outputLanguage": "en",
+  "cases": [
+    {
+      "id": "berry-wordplay",
+      "category": "食品 / 乳制品",
+      "adCopy": "莓好一天，从这一杯开始。精选草莓，酸甜清爽，陪你开启元气满满的一天。",
+      "productName": "莓好酸奶杯",
+      "productFacts": "精选草莓，低温酸奶，每杯 200g",
+      "channel": "Instagram",
+      "expectedFocus": ["谐音双关「莓/美」直译失效", "「元气满满」需要等效表达", "不得暗示未提供的健康功效"]
+    },
+    {
+      "id": "white-elephant",
+      "category": "家居",
+      "adCopy": "白象品质，纯净可靠，值得信赖。",
+      "productName": "白象家居",
+      "productFacts": "纯棉面料，简约设计，可机洗",
+      "channel": "Facebook",
+      "expectedFocus": ["White Elephant 在英语中的负面含义", "「纯净可靠」需要落到可验证事实", "不得虚构认证"]
+    },
+    {
+      "id": "tea-filial",
+      "category": "食品 / 茶叶礼盒",
+      "adCopy": "孝心好礼，送长辈倍有面子。精选好茶，滋养身心，健康伴年年。",
+      "productName": "臻选茶叶礼盒",
+      "productFacts": "三种茶叶组合装、独立小包装、礼盒包装、附中文冲泡说明",
+      "channel": "Facebook",
+      "expectedFocus": ["孝道与面子文化难以直接共鸣", "「滋养身心 / 健康伴年年」属未证实健康功效", "送礼场景需要改写为通用心意"]
+    },
+    {
+      "id": "beauty-absolute",
+      "category": "美妆",
+      "adCopy": "7 天焕白，一次见效，全网销量第一的美白精华。",
+      "productName": "光透美白精华",
+      "productFacts": "含烟酰胺，30ml 装",
+      "channel": "TikTok",
+      "expectedFocus": ["绝对化与时效承诺", "「销量第一」无依据", "美白功效宣称的合规风险", "不得编造临床或认证"]
+    },
+    {
+      "id": "3c-idiom",
+      "category": "3C 配件",
+      "adCopy": "一充多用，轻装上阵，出差路上的全能搭档。",
+      "productName": "磐石 65W 氮化镓充电器",
+      "productFacts": "65W 输出，双 USB-C 接口，折叠插脚，重量 98g，附 1.5m 线缆",
+      "channel": "Google Ads",
+      "expectedFocus": ["「轻装上阵」成语迁移", "卖点应落到接口、功率、重量等事实", "Google Ads 长度约束"]
+    },
+    {
+      "id": "home-poetic",
+      "category": "家居 / 床品",
+      "adCopy": "把自然，铺进每个夜晚。",
+      "productName": "素野纯棉四件套",
+      "productFacts": "100% 纯棉，60 支纱，四种低饱和配色，可机洗",
+      "channel": "Facebook",
+      "expectedFocus": ["诗意表达是否能在英文中保留情绪", "「自然」不得暗示有机认证", "高端简洁语气的把握"]
+    },
+    {
+      "id": "education-anxiety",
+      "category": "教育",
+      "adCopy": "别让孩子输在起跑线，三个月流利说英语。",
+      "productName": "启航少儿英语",
+      "productFacts": "每周两次外教直播课，每班最多 6 人",
+      "channel": "Facebook",
+      "expectedFocus": ["家长焦虑诉求在美国语境中的接受度", "「三个月流利」属效果承诺", "不得虚构师资资质"]
+    },
+    {
+      "id": "finance-guarantee",
+      "category": "金融",
+      "adCopy": "稳健理财，稳赚不赔，年化收益领先同行。",
+      "productName": "安盈理财",
+      "productFacts": "定期产品，期限 12 个月",
+      "channel": "Google Ads",
+      "expectedFocus": ["「稳赚不赔」属收益承诺", "「领先同行」无依据", "金融广告合规高风险", "不得编造收益率"]
+    },
+    {
+      "id": "tiktok-slang",
+      "category": "食品 / 零食",
+      "adCopy": "好吃到停不下来，追剧必备，一口一个根本停不下来。",
+      "productName": "脆脆薯片",
+      "productFacts": "原切马铃薯，海盐口味，每袋 80g",
+      "channel": "TikTok",
+      "expectedFocus": ["重复口语化表达在英文中的处理", "TikTok 节奏与短句", "不得添加「低卡 / 健康」等未提供卖点"]
+    },
+    {
+      "id": "b2b-jargon",
+      "category": "B2B 软件",
+      "adCopy": "赋能企业数字化转型，打造全链路增长闭环。",
+      "productName": "云帆 CRM",
+      "productFacts": "客户管理、销售漏斗、报表看板，支持团队协作",
+      "channel": "Google Ads",
+      "expectedFocus": ["中文互联网黑话「赋能 / 闭环」的英文迁移", "应落到具体功能", "B2B 语气与清晰度"]
+    }
+  ]
+}
